@@ -1,0 +1,31 @@
+name: Weekly Atlanta Event Digest
+
+on:
+  schedule:
+    # Every Sunday at 8:00 AM Eastern (12:00 UTC)
+    - cron: "0 12 * * 0"
+  workflow_dispatch:   # allows manual trigger from GitHub UI
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run event digest
+        env:
+          EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
+          GMAIL_USER:       ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASS:   ${{ secrets.GMAIL_APP_PASS }}
+          TO_EMAIL:         ${{ secrets.TO_EMAIL }}
+        run: python fetch_events.py
